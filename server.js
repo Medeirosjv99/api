@@ -23,23 +23,16 @@ app.get("/", (request, response) => {
 
 //Create Read Update Delete
 
-//delete
-app.delete("/produtos/:index", async (request, response) => {
-  const index = parseInt(request.params.index);
+//read
+app.get("/produtos", async (request, response) => {
+  const sql = "SELECT * FROM produtos";
 
-  const sql = "DELETE FROM produtos WHERE id = ?";
+  const [produtos] = await pool.execute(sql);
 
-  const [result] = await pool.execute(sql, [index]);
-
-  if (result.affectedRows > 0) {
-    response.status(200).json({
-      mensagem: "produto removido",
-    });
-  } else {
-    response.status(404).json({
-      mensagem: "produto não existe",
-    });
-  }
+  response.status(200).json({
+    mensagem: "Lista de produtos",
+    produtos: produtos,
+  });
 });
 
 // update
@@ -63,6 +56,24 @@ app.put("/produtos/:index", async (request, response) => {
   }
 });
 
+//delete
+app.delete("/produtos/:index", async (request, response) => {
+  const index = parseInt(request.params.index);
+
+  const sql = "DELETE FROM produtos WHERE id = ?";
+
+  const [result] = await pool.execute(sql, [index]);
+
+  if (result.affectedRows > 0) {
+    response.status(200).json({
+      mensagem: "produto removido",
+    });
+  } else {
+    response.status(404).json({
+      mensagem: "produto não existe",
+    });
+  }
+});
 
 //http://localhost:3000/produtos?preco=50
 app.get("/produtos", (request, response ) => {
