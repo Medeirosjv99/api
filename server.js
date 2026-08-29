@@ -6,6 +6,7 @@ const port = 3000;
 
 //http://localhost:3000/produtos
 
+/*
 app.use(express.json());
 
 const dbConfig = {
@@ -13,6 +14,7 @@ const dbConfig = {
     user: "root",
     database: "api"
 }
+*/
 
 //Rotas
 app.get("/", (request, response) => {
@@ -21,7 +23,7 @@ app.get("/", (request, response) => {
     });
 })
 
-//Create Read Update Delete
+//Create Read Update Delete PROFESSOR DISSE QUE TINHA QUE AJUSATR POR NAO PODIA TER O ARRAW
 
 //read
 app.get("/produtos", async (request, response) => {
@@ -29,53 +31,62 @@ app.get("/produtos", async (request, response) => {
 
   const [produtos] = await pool.execute(sql);
 
-  response.status(200).json({
-    mensagem: "Lista de produtos",
-    produtos: produtos,
-  });
+  response.status(200).json({mensagem: "Lista de produtos", produtos: produtos,});
 });
 
 // update
-app.put("/produtos/:index", async (request, response) => {
-  const index = parseInt(request.params.index);
+app.put("/produtos/:id", async (request, response) => {
 
-  const { nome, preco, categoria, descricao } = request.body;
+    const id = request.params.id;
 
-  const sql = `UPDATE produtos SET nome = ?, preco = ?, categoria = ?, descricao = ? WHERE id = ?`;
+    const { nome, preco, categoria, descricao } = request.body;
 
-  const [result] = await pool.execute(sql, [nome, preco, categoria, descricao, index,]);
+    const sql = "UPDATE produtos SET nome = ?, preco = ?, categoria = ?, descricao = ? WHERE id = ?";
 
-  if (result.affectedRows > 0) {
-    response.json({
-      mensagem: "Produto alterado com sucesso",
-    });
-  } else {
-    response.status(404).json({
-      mensagem: "Produto não encontrado",
-    });
-  }
+    await pool.execute(sql, [nome, preco, categoria, descricao, id]);
+
+    response.status(200).json({mensagem: "Produto alterado com sucesso"});
+
 });
 
-//delete
-app.delete("/produtos/:index", async (request, response) => {
-  const index = parseInt(request.params.index);
+// delete
 
-  const sql = "DELETE FROM produtos WHERE id = ?";
+app.delete("/produtos/:id", async (request, response) => {
 
-  const [result] = await pool.execute(sql, [index]);
+    const id = parseInt(request.params.id);
 
-  if (result.affectedRows > 0) {
-    response.status(200).json({
-      mensagem: "produto removido",
-    });
-  } else {
-    response.status(404).json({
-      mensagem: "produto não existe",
-    });
-  }
+    const sql = "DELETE FROM produtos WHERE id = ?";
+
+    await pool.execute(sql, [id]);
+
+    response.status(200).json({mensagem: "Produto removido"});
+});
+
+//Cadastro de um novo Produto
+app.post("/produtos", async (request, response)=> {
+   const {nome, preco, categoria, descricao} = request.body;
+   
+   if(!nome){
+    response.status(400).json({
+        "mensagem": "Nome é obrigatório"
+    })
+    return;
+   }
+   
+    const sql = "INSERT INTO produtos (nome, preco, categoria, descricao) VALUES (?,?,?,?)"
+
+    const connection = pool.getConnection(dbConfig);
+
+    const [result] = await pool.execute(sql, [nome, preco, categoria, descricao]);
+
+    response.status(201).json({
+        "mensagem": "produto cadastrado"
+    })
 });
 
 //http://localhost:3000/produtos?preco=50
+
+/*
 app.get("/produtos", (request, response ) => {
     const preco = request.query.preco;
 
@@ -93,6 +104,7 @@ app.get("/produtos", (request, response ) => {
     }
 })
 
+
 app.get("/produtos/:index", (request, response) => {
     const index = parseInt(request.params.index);
     if (index < produtos.length){
@@ -105,31 +117,7 @@ app.get("/produtos/:index", (request, response) => {
     }
 })
 
-//Cadastro de um novo Produto
-app.post("/produtos", async (request, response)=> {
-   const {nome, preco, categoria, descricao} = request.body;
-   
-   if(!nome){
-    response.status(400).json({
-        "mensagem": "Nome é obrigatório"
-    })
-    return;
-   }
-
-   
-    const sql = "INSERT INTO produtos (nome, preco, categoria, descricao) VALUES (?,?,?,?)"
-
-    const connection = pool.getConnection(dbConfig);
-
-    const [result] = await pool.execute(sql, [nome, preco, categoria, descricao]);
-
-    response.status(201).json({
-        "mensagem": "produto cadastrado"
-    })
-});
-
-// Alterar um produto cadastrado    -> put
-// /produtos/1 -> 1 é o índice do produto no array
+// Alterar um produto cadastrado    -> put /produtos/1 -> 1 é o índice do produto no array
 app.put("/produtos/:index", (request, response) => {
     const index = parseInt(request.params.index);
     const { nome, preco, categoria } = request.body;
@@ -147,8 +135,7 @@ app.put("/produtos/:index", (request, response) => {
 });
 
 
-//Remover um produto       -> delete
-// /produto/1   -> 1 é o índice do produto no array
+//Remover um produto       -> delete /produto/1   -> 1 é o índice do produto no array
 app.delete("/produtos/:index", (request, response) =>{
     const index = parseInt(request.params.index);
     if(index >= 0 && index < produtos.length){
@@ -163,6 +150,7 @@ app.delete("/produtos/:index", (request, response) =>{
         })
     }
 })
+*/
 
 //http://localhost:3000/testConnection
 app.get("/testConnection", (request, response) => {
